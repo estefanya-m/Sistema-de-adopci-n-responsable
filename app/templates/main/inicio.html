@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import foto, estado %}
+{% block content %}
+<div id="carrusel" class="carousel slide carousel-fade mb-4 shadow-sm" data-bs-ride="carousel">
+  <div class="carousel-indicators">
+    <button data-bs-target="#carrusel" data-bs-slide-to="0" class="active"></button>
+    <button data-bs-target="#carrusel" data-bs-slide-to="1"></button>
+    <button data-bs-target="#carrusel" data-bs-slide-to="2"></button>
+    <button data-bs-target="#carrusel" data-bs-slide-to="3"></button>
+  </div>
+  <div class="carousel-inner rounded">
+    {% set slides = [
+      ('carrusel1.jpg', 'Una segunda oportunidad comienza contigo', 'Adopta con compromiso, cuida y cambia una vida.'),
+      ('carrusel2.jpg', 'Adopción responsable', 'Un compromiso de amor por toda su vida.'),
+      ('carrusel3.jpg', 'Ellos también esperan un hogar', 'Perritos y gatitos que merecen una familia.'),
+      ('carrusel4.jpg', 'Juntos podemos darles un hogar', 'Adopta y sé parte del cambio.') ] %}
+    {% for img, titulo, sub in slides %}
+    <div class="carousel-item {{ 'active' if loop.first }}" data-bs-interval="3500">
+      <div class="carrusel-slide">
+        <img src="{{ url_for('static', filename='img/' ~ img) }}" alt="" onerror="this.style.display='none'">
+        <div class="carrusel-texto">
+          <h2 class="fw-bold">{{ titulo }}</h2>
+          <p class="fs-5">{{ sub }}</p>
+          <div><a href="{{ url_for('mascotas.catalogo') }}" class="btn btn-light">Ver mascotas <i class="fa-solid fa-arrow-right ms-1"></i></a></div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <button class="carousel-control-prev" data-bs-target="#carrusel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+  <button class="carousel-control-next" data-bs-target="#carrusel" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="tarjeta p-4 h-100">
+      <h4 class="texto-azul"><i class="fa-solid fa-paw me-2"></i>Quiénes somos</h4>
+      <p class="mb-0">Somos un refugio comprometido con el bienestar animal. Rescatamos perros y gatos y
+        trabajamos para encontrarles hogares responsables y amorosos. Cada adopción incluye un
+        seguimiento de tres meses para asegurar que la mascota se adapte bien a su nueva familia.</p>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="tarjeta p-4 h-100">
+      <h4 class="texto-azul"><i class="fa-solid fa-clipboard-check me-2"></i>Requisitos para adoptar</h4>
+      <ul class="mb-0">
+        <li>Ser mayor de edad y presentar tu carnet de identidad.</li>
+        <li>Llenar y firmar el formulario de compromiso.</li>
+        <li>Llevar a la mascota a una revisión cada mes durante 3 meses.</li>
+        <li>Esterilizar a la mascota si aún no lo está.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<h4 class="texto-azul mb-3"><i class="fa-solid fa-paw me-2"></i>Nuestras mascotas</h4>
+<div class="row g-3">
+  {% for m in destacadas %}
+  <div class="col-6 col-md-3">
+    <div class="tarjeta h-100">
+      {{ foto(m) }}
+      <div class="p-3 text-center">
+        <h6 class="mb-1">{{ m.nombre }}</h6>
+        <small class="text-muted">{{ m.especie.nombre }} · {{ m.edad }} · {{ m.sexo }}</small>
+        <div class="mt-2"><a href="{{ url_for('mascotas.detalle', id=m.id) }}" class="btn btn-azul btn-sm">Conocer más</a></div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-muted">Aún no hay mascotas disponibles.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import foto, csrf %}
+{% block title %}Formulario de compromiso{% endblock %}
+{% block content %}
+<div class="tarjeta p-4" style="max-width:820px;margin:auto">
+  <h4 class="texto-azul mb-3">Formulario de compromiso de adopción</h4>
+  <div class="row g-3">
+    <div class="col-md-4">{{ foto(mascota, clase='img-fluid rounded', sin_foto_clase='mascota-sin-foto rounded') }}
+      <h5 class="mt-2 mb-0">{{ mascota.nombre }}</h5>
+      <small class="text-muted">{{ mascota.especie.nombre }} · {{ mascota.edad }} · {{ mascota.codigo }}</small></div>
+    <div class="col-md-8">
+      <p>Yo, <strong>{{ current_user.nombre_completo }}</strong>, con CI <strong>{{ current_user.ci }}</strong>,
+         deseo adoptar a <strong>{{ mascota.nombre }}</strong>.</p>
+      <form method="post">
+        {{ csrf() }}
+        <div class="mb-3"><label class="form-label">¿Por qué quieres adoptarla/o?</label>
+          <textarea name="motivo" rows="3" class="form-control" required></textarea></div>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" name="compromiso_cuidado" id="c1" required>
+          <label class="form-check-label" for="c1">Me comprometo a cuidarla/o con responsabilidad y a llevarla/o al refugio
+            a una revisión <strong>una vez al mes durante 3 meses</strong>.</label>
+        </div>
+        {% if not mascota.esta_esterilizado %}
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" name="compromiso_esterilizacion" id="c2" required>
+          <label class="form-check-label" for="c2">Me comprometo a <strong>esterilizar</strong> a la mascota y presentar el comprobante.</label>
+        </div>
+        {% endif %}
+        <button class="btn btn-azul">Confirmar solicitud</button>
+        <a href="{{ url_for('mascotas.detalle', id=mascota.id) }}" class="btn btn-outline-azul">Cancelar</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

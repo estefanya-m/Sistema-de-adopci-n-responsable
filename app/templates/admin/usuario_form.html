@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block title %}Editar usuario{% endblock %}
+{% block content %}
+<div class="tarjeta p-4" style="max-width:560px;margin:auto">
+  <h4 class="texto-azul mb-3">Editar usuario</h4>
+  <form method="post">
+    {{ csrf() }}
+    <div class="mb-3"><label class="form-label">Nombre completo</label><input name="nombre_completo" class="form-control" value="{{ usuario.nombre_completo }}" required></div>
+    <div class="mb-3"><label class="form-label">Teléfono</label><input name="telefono" class="form-control" value="{{ usuario.telefono or '' }}"></div>
+    <div class="mb-3"><label class="form-label">Dirección</label><textarea name="direccion" rows="2" class="form-control">{{ usuario.direccion or '' }}</textarea></div>
+    <p class="text-muted small">CI y correo: {{ usuario.ci }} · {{ usuario.email }}</p>
+    <button class="btn btn-azul">Guardar</button>
+    <a href="{{ url_for('admin.usuarios') }}" class="btn btn-outline-azul">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

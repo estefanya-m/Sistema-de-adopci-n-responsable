@@ -1,0 +1,32 @@
+:root {
+  --azul: #0f2a5c;
+  --azul-medio: #1d4190;
+  --azul-claro: #e8eef9;
+}
+body { background: #f5f7fb; color: #243046; }
+.navbar-adopcion { background: var(--azul); }
+.navbar-adopcion .nav-link { color: #dbe5fa; }
+.navbar-adopcion .nav-link:hover, .navbar-adopcion .nav-link.active { color: #fff; }
+.btn-azul { background: var(--azul); color: #fff; border: 0; }
+.btn-azul:hover { background: var(--azul-medio); color: #fff; }
+.btn-outline-azul { border: 1px solid var(--azul); color: var(--azul); background: #fff; }
+.btn-outline-azul:hover { background: var(--azul); color: #fff; }
+.texto-azul { color: var(--azul); }
+.tarjeta { background: #fff; border: 1px solid #e3e8f2; border-radius: 10px; }
+.sidebar { background: var(--azul); color: #fff; width: 250px !important; }
+.sidebar a { color: #dbe5fa; text-decoration: none; display: block; padding: .6rem 1rem; border-radius: 8px; }
+.sidebar a:hover { background: var(--azul-medio); color: #fff; }
+.carrusel-slide { height: 320px; background: linear-gradient(120deg, var(--azul), var(--azul-medio)); position: relative; overflow: hidden; }
+.carrusel-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.carrusel-texto { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 12%; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.mascota-foto { width: 100%; height: 190px; object-fit: cover; border-radius: 10px 10px 0 0; }
+.mascota-sin-foto { height: 190px; background: var(--azul-claro); color: var(--azul-medio); display: flex; align-items: center; justify-content: center; font-size: 3rem; border-radius: 10px 10px 0 0; }
+.stat { text-align: center; padding: 1.2rem; }
+.stat .num { font-size: 2rem; font-weight: 700; color: var(--azul); }
+.login-caja { max-width: 420px; margin: 6vh auto; }
+.carta { background: #fff; max-width: 780px; margin: 1rem auto; padding: 2.5rem; border: 1px solid #ccd; }
+@media print {
+  .no-imprimir { display: none !important; }
+  body { background: #fff; }
+  .carta { border: 0; margin: 0; max-width: 100%; }
+}

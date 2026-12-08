@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import estado, csrf %}
+{% block title %}Controles{% endblock %}
+{% block content %}
+<div class="tarjeta p-4 mb-3">
+  <div class="d-flex justify-content-between flex-wrap gap-2">
+    <div>
+      <h4 class="texto-azul mb-1">{{ adopcion.mascota.nombre }} <small class="text-muted">({{ adopcion.mascota.codigo }})</small> {{ estado(adopcion.estado) }}</h4>
+      <p class="mb-0">Adoptante: <strong>{{ adopcion.usuario.nombre_completo }}</strong> · CI {{ adopcion.usuario.ci }} · Tel. {{ adopcion.usuario.telefono or '—' }}</p>
+    </div>
+    <div><a href="{{ url_for('adopciones.compromiso', id=adopcion.id) }}" class="btn btn-outline-azul"><i class="fa-solid fa-file-lines me-1"></i>Compromiso</a>
+      <a href="{{ url_for('seguimientos.lista') }}" class="btn btn-outline-azul">Volver</a></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for s in adopcion.seguimientos %}
+  <div class="col-md-4">
+    <form method="post" action="{{ url_for('seguimientos.guardar', id=s.id) }}" class="tarjeta p-3 h-100">
+      {{ csrf() }}
+      <h5 class="texto-azul">Mes {{ s.mes_numero }}</h5>
+      <small class="text-muted d-block mb-2">Programado: {{ s.fecha_programada.strftime('%d/%m/%Y') if s.fecha_programada }}
+        {% if s.fecha_revision %}· Revisado: {{ s.fecha_revision.strftime('%d/%m/%Y') }}{% endif %}</small>
+      <textarea name="observaciones" rows="3" class="form-control mb-2" placeholder="Observaciones de la revisión"
+        {{ 'disabled' if adopcion.estado == 'Completada' }}>{{ s.observaciones or '' }}</textarea>
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" name="aprobado" id="ap{{ s.id }}" {{ 'checked' if s.aprobado }}
+          {{ 'disabled' if adopcion.estado == 'Completada' }}>
+        <label class="form-check-label" for="ap{{ s.id }}">Control cumplido</label>
+      </div>
+      {% if adopcion.estado != 'Completada' %}<button class="btn btn-azul btn-sm">Guardar</button>{% endif %}
+    </form>
+  </div>
+  {% endfor %}
+</div>
+
+{% if adopcion.estado == 'Aprobada' and adopcion.controles_aprobados == 3 %}
+<form method="post" action="{{ url_for('seguimientos.finalizar', adopcion_id=adopcion.id) }}" class="mt-4">
+  {{ csrf() }}<button class="btn btn-success"><i class="fa-solid fa-flag-checkered me-1"></i>Finalizar adopción</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import foto %}
+{% block title %}Compromiso de adopción{% endblock %}
+{% block content %}
+<div class="text-center mb-2 no-imprimir">
+  <button onclick="window.print()" class="btn btn-azul"><i class="fa-solid fa-print me-1"></i>Imprimir / guardar PDF</button>
+  <a href="{{ url_for('main.inicio') }}" class="btn btn-outline-azul">Volver</a>
+</div>
+{% set a = adopcion %}
+<div class="carta">
+  <div class="text-center mb-4">
+    <h3 class="texto-azul mb-0"><i class="fa-solid fa-paw me-2"></i>ADOPCIÓN RESPONSABLE</h3>
+    <h5>Carta de compromiso de adopción N.º {{ '%04d' % a.id }}</h5>
+  </div>
+  <div class="row mb-3">
+    <div class="col-4">{{ foto(a.mascota, clase='img-fluid rounded', sin_foto_clase='mascota-sin-foto rounded') }}</div>
+    <div class="col-8">
+      <p class="mb-1"><strong>Mascota:</strong> {{ a.mascota.nombre }} ({{ a.mascota.codigo }})</p>
+      <p class="mb-1"><strong>Especie:</strong> {{ a.mascota.especie.nombre }} · {{ a.mascota.sexo }} · {{ a.mascota.edad }}</p>
+      <p class="mb-1"><strong>Esterilizado:</strong> {{ 'Sí' if a.mascota.esta_esterilizado else 'No' }}</p>
+      <p class="mb-0"><strong>Vacunas:</strong> {% for mv in a.mascota.vacunas_aplicadas %}{{ mv.vacuna.nombre }}{{ ', ' if not loop.last }}{% else %}ninguna registrada{% endfor %}</p>
+    </div>
+  </div>
+  <p>Yo, <strong>{{ a.usuario.nombre_completo }}</strong>, con CI <strong>{{ a.usuario.ci }}</strong>, domiciliado en
+     {{ a.usuario.direccion or '__________________' }}, teléfono {{ a.usuario.telefono or '__________' }},
+     declaro que adopto voluntariamente a <strong>{{ a.mascota.nombre }}</strong>.</p>
+  <p><strong>Motivo de la adopción:</strong> {{ a.motivo }}</p>
+  <p>Me comprometo a:</p>
+  <ol>
+    <li>Brindarle alimento, agua, abrigo, atención veterinaria y trato digno, sin abandonarla/o ni maltratarla/o.</li>
+    <li>Llevarla/o al refugio para una revisión <strong>una vez al mes durante 3 meses</strong>.</li>
+    {% if a.compromiso_esterilizacion %}<li>Esterilizarla/o y presentar el comprobante correspondiente.</li>{% endif %}
+    <li>Aceptar que el refugio recupere a la mascota si se comprueba incumplimiento de este compromiso.</li>
+  </ol>
+  <p class="mt-3">El Alto, {{ a.fecha_solicitud.strftime('%d/%m/%Y') }}</p>
+  <div class="row text-center" style="margin-top:80px">
+    <div class="col-6"><hr class="mx-5"><small>Firma del adoptante<br>{{ a.usuario.nombre_completo }}<br>CI {{ a.usuario.ci }}</small></div>
+    <div class="col-6"><hr class="mx-5"><small>Responsable del refugio</small></div>
+  </div>
+</div>
+{% endblock %}

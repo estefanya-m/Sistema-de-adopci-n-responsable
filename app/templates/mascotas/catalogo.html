@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import foto, estado %}
+{% block title %}Mascotas disponibles{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h3 class="texto-azul mb-0">Mascotas disponibles</h3>
+  <div class="btn-group">
+    <a href="{{ url_for('mascotas.catalogo') }}" class="btn btn-sm {{ 'btn-azul' if not especie_id else 'btn-outline-azul' }}">Todos</a>
+    {% for e in especies %}
+      <a href="{{ url_for('mascotas.catalogo', especie=e.id) }}"
+         class="btn btn-sm {{ 'btn-azul' if especie_id == e.id else 'btn-outline-azul' }}">{{ e.nombre }}s</a>
+    {% endfor %}
+  </div>
+</div>
+<div class="row g-3">
+  {% for m in mascotas %}
+  <div class="col-sm-6 col-lg-3">
+    <div class="tarjeta h-100">
+      {{ foto(m) }}
+      <div class="p-3">
+        <h5 class="mb-1">{{ m.nombre }}</h5>
+        <small class="text-muted d-block mb-2">{{ m.especie.nombre }} · {{ m.edad }} · {{ m.sexo }}</small>
+        {% if m.esta_esterilizado %}
+          <span class="badge bg-success">Esterilizado</span>
+        {% else %}
+          <span class="badge bg-warning text-dark">Requiere esterilización</span>
+        {% endif %}
+        <div class="d-grid gap-2 mt-3">
+          <a href="{{ url_for('mascotas.detalle', id=m.id) }}" class="btn btn-azul btn-sm">Conocer más</a>
+          <a href="{{ url_for('adopciones.solicitar', mascota_id=m.id) }}" class="btn btn-outline-azul btn-sm">Adoptar</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-muted">No hay mascotas disponibles con ese filtro.</p>
+  {% endfor %}
+</div>
+{% endblock %}

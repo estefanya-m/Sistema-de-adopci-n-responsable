@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block title %}{{ 'Editar' if mascota else 'Publicar' }} mascota{% endblock %}
+{% block content %}
+<div class="tarjeta p-4" style="max-width:760px;margin:auto">
+  <h4 class="texto-azul mb-3">{{ 'Editar mascota' if mascota else 'Publicar mascota' }}</h4>
+  <form method="post" enctype="multipart/form-data">
+    {{ csrf() }}
+    <div class="row">
+      <div class="col-md-4 mb-3"><label class="form-label">Código</label>
+        <input name="codigo" class="form-control" value="{{ sugerido }}" {{ 'readonly' if mascota }} required></div>
+      <div class="col-md-8 mb-3"><label class="form-label">Nombre</label>
+        <input name="nombre" class="form-control" value="{{ mascota.nombre if mascota }}" required></div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-3"><label class="form-label">Especie</label>
+        <select name="especie_id" class="form-select">
+          {% for e in especies %}<option value="{{ e.id }}" {{ 'selected' if mascota and mascota.especie_id == e.id }}>{{ e.nombre }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-4 mb-3"><label class="form-label">Sexo</label>
+        <select name="sexo" class="form-select">
+          {% for s in ['Macho','Hembra'] %}<option {{ 'selected' if mascota and mascota.sexo == s }}>{{ s }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-4 mb-3"><label class="form-label">Edad aproximada</label>
+        <input name="edad" class="form-control" placeholder="2 años" value="{{ mascota.edad if mascota }}"></div>
+    </div>
+    <div class="mb-3"><label class="form-label">Descripción</label>
+      <textarea name="descripcion" rows="3" class="form-control">{{ mascota.descripcion if mascota and mascota.descripcion }}</textarea></div>
+    <div class="mb-3"><label class="form-label">Foto (JPG, PNG o WEBP)</label>
+      <input type="file" name="foto" accept="image/*" class="form-control"></div>
+    {% if mascota %}
+    <div class="mb-3"><label class="form-label">Estado</label>
+      <select name="estado" class="form-select">
+        {% for s in ['Disponible','En espera','En seguimiento','Adoptado'] %}<option {{ 'selected' if mascota.estado == s }}>{{ s }}</option>{% endfor %}
+      </select></div>
+    {% endif %}
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" name="esta_esterilizado" id="est" {{ 'checked' if mascota and mascota.esta_esterilizado }}>
+      <label class="form-check-label" for="est">Ya está esterilizado</label>
+    </div>
+    <label class="form-label">Vacunas aplicadas</label>
+    <div class="mb-3">
+      {% for v in vacunas %}
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" name="vacunas" value="{{ v.id }}" id="v{{ v.id }}" {{ 'checked' if v.id in marcadas }}>
+        <label class="form-check-label" for="v{{ v.id }}">{{ v.nombre }}</label>
+      </div>
+      {% endfor %}
+    </div>
+    <button class="btn btn-azul">Guardar</button>
+    <a href="{{ url_for('mascotas.lista_admin') }}" class="btn btn-outline-azul">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

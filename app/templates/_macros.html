@@ -1,0 +1,15 @@
+{% macro foto(m, sin_foto_clase='mascota-sin-foto', clase='mascota-foto') %}
+  {% if m.foto_url %}
+    <img src="{{ url_for('static', filename='uploads/' ~ m.foto_url) }}" class="{{ clase }}" alt="{{ m.nombre }}">
+  {% else %}
+    <div class="{{ sin_foto_clase }}"><i class="fa-solid {{ 'fa-cat' if m.especie.nombre == 'Gato' else 'fa-dog' }}"></i></div>
+  {% endif %}
+{% endmacro %}
+
+{% macro estado(texto) %}
+  {% set colores = {'Disponible': 'success', 'En espera': 'warning text-dark', 'En seguimiento': 'info text-dark',
+     'Adoptado': 'secondary', 'Aprobada': 'success', 'Completada': 'primary', 'Cancelada': 'secondary', 'Rechazada': 'danger'} %}
+  <span class="badge bg-{{ colores.get(texto, 'secondary') }}">{{ texto }}</span>
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}

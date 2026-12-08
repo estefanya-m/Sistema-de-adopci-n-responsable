@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import estado %}
+{% block title %}Adoptados y controles{% endblock %}
+{% block content %}
+<h3 class="texto-azul mb-3">Adoptados y controles</h3>
+<div class="tarjeta p-3 mb-3">
+  <label class="form-label mb-1">Buscar por CI del adoptante o código de la mascota</label>
+  <input id="buscador" class="form-control" placeholder="Ej: 1234567 o REF-001" autocomplete="off">
+</div>
+<div class="tarjeta table-responsive">
+  <table class="table align-middle mb-0">
+    <thead><tr><th>Adoptante</th><th>CI</th><th>Mascota</th><th>Estado</th><th>Controles</th><th class="text-end"></th></tr></thead>
+    <tbody id="resultados">
+    {% for a in adopciones %}
+      <tr>
+        <td>{{ a.usuario.nombre_completo }}</td><td>{{ a.usuario.ci }}</td>
+        <td>{{ a.mascota.nombre }} <small class="text-muted">({{ a.mascota.codigo }})</small></td>
+        <td>{{ estado(a.estado) }}</td><td>{{ a.controles_aprobados }}/3</td>
+        <td class="text-end"><a class="btn btn-sm btn-azul" href="{{ url_for('seguimientos.ficha', adopcion_id=a.id) }}">Ver controles</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="text-center text-muted py-4">No hay adopciones en seguimiento.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Búsqueda instantánea usando la API REST del módulo
+const buscador = document.getElementById('buscador');
+const cuerpo = document.getElementById('resultados');
+
+buscador.addEventListener('input', async () => {
+  const resp = await fetch('{{ url_for("seguimientos.api_buscar") }}?q=' + encodeURIComponent(buscador.value));
+  const datos = await resp.json();
+  cuerpo.innerHTML = '';
+  if (datos.length === 0) {
+    cuerpo.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Sin resultados.</td></tr>';
+    return;
+  }
+  datos.forEach(a => {
+    const fila = document.createElement('tr');
+    [a.adoptante, a.ci, a.mascota + ' (' + a.codigo + ')', a.estado, a.controles].forEach(texto => {
+      const td = document.createElement('td');
+      td.textContent = texto;
+      fila.appendChild(td);
+    });
+    const tdBoton = document.createElement('td');
+    tdBoton.className = 'text-end';
+    tdBoton.innerHTML = '<a class="btn btn-sm btn-azul">Ver controles</a>';
+    tdBoton.firstChild.href = a.url;
+    fila.appendChild(tdBoton);
+    cuerpo.appendChild(fila);
+  });
+});
+</script>
+{% endblock %}

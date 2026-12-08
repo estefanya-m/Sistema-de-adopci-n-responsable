@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import foto, estado, csrf %}
+{% block title %}Mis solicitudes{% endblock %}
+{% block content %}
+<h3 class="texto-azul mb-3">Mis solicitudes</h3>
+{% for a in adopciones %}
+<div class="tarjeta p-3 mb-3">
+  <div class="row align-items-center g-3">
+    <div class="col-md-8">
+      <h5 class="mb-1">{{ a.mascota.nombre }} {{ estado(a.estado) }}</h5>
+      <small class="text-muted">Solicitud del {{ a.fecha_solicitud.strftime('%d/%m/%Y') }}</small>
+      <p class="mb-0 mt-2">
+        {% if a.estado == 'En espera' %}Tu solicitud está <strong>en espera</strong> de revisión.
+        {% elif a.estado == 'Aprobada' %}<strong>Solicitud aceptada.</strong> Pasa por las oficinas del refugio con tu CI.
+          Controles aprobados: {{ a.controles_aprobados }}/3.
+        {% elif a.estado == 'Completada' %}¡Adopción completada! Gracias por darle un hogar.
+        {% elif a.estado == 'Rechazada' %}Tu solicitud no fue aprobada.
+        {% else %}Solicitud cancelada.{% endif %}
+      </p>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <a href="{{ url_for('adopciones.compromiso', id=a.id) }}" class="btn btn-sm btn-outline-azul"><i class="fa-solid fa-print me-1"></i>Compromiso</a>
+      {% if a.estado == 'En espera' %}
+      <form method="post" action="{{ url_for('adopciones.cancelar', id=a.id) }}" class="d-inline" onsubmit="return confirm('¿Cancelar la solicitud?')">
+        {{ csrf() }}<button class="btn btn-sm btn-outline-danger">Cancelar</button></form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">Todavía no has hecho solicitudes. <a href="{{ url_for('mascotas.catalogo') }}">Ver mascotas</a></p>
+{% endfor %}
+{% endblock %}
