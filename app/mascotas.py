@@ -1,8 +1,5 @@
-import os
-from datetime import datetime
-from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, Response
 from flask_login import login_required
-from werkzeug.utils import secure_filename
 from .extensions import db
 from .models import Mascota, Especie, Vacuna, MascotaVacuna
 from .utils import admin_required
@@ -12,16 +9,15 @@ bp = Blueprint("mascotas", __name__)
 EXTENSIONES = {"jpg", "jpeg", "png", "webp"}
 
 
-def guardar_foto(archivo):
-    """Guarda la foto en static/uploads y devuelve el nombre del archivo."""
+def leer_foto(archivo):
+    """Lee la foto subida y devuelve (bytes, tipo). La foto se guarda en la base de datos."""
     if not archivo or archivo.filename == "":
-        return None
+        return None, None
     extension = archivo.filename.rsplit(".", 1)[-1].lower()
     if extension not in EXTENSIONES:
-        return None
-    nombre = datetime.now().strftime("%Y%m%d%H%M%S_") + secure_filename(archivo.filename)
-    archivo.save(os.path.join(current_app.config["UPLOAD_FOLDER"], nombre))
-    return nombre
+        return None, None
+    tipos = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
+    return archivo.read(), tipos[extension]
 
 
 def actualizar_vacunas(mascota, ids_marcados):
@@ -49,6 +45,17 @@ def catalogo():
         especies=Especie.query.all(),
         especie_id=especie_id,
     )
+
+
+@bp.route("/<int:id>/foto")
+@login_required
+def foto(id):
+    mascota = db.get_or_404(Mascota, id)
+    if not mascota.foto_mime:
+        abort(404)
+    respuesta = Response(mascota.foto_data, mimetype=mascota.foto_mime)
+    respuesta.headers["Cache-Control"] = "private, max-age=60"
+    return respuesta
 
 
 @bp.route("/<int:id>")
@@ -82,6 +89,7 @@ def lista_admin():
 @admin_required
 def nueva():
     if request.method == "POST":
+        foto_data, foto_mime = leer_foto(request.files.get("foto"))
         if Mascota.query.filter_by(codigo=request.form["codigo"].strip()).first():
             flash("Ya existe una mascota con ese código.", "danger")
         else:
@@ -93,7 +101,8 @@ def nueva():
                 edad=request.form["edad"].strip(),
                 descripcion=request.form["descripcion"].strip(),
                 esta_esterilizado="esta_esterilizado" in request.form,
-                foto_url=guardar_foto(request.files.get("foto")),
+                foto_data=foto_data,
+                foto_mime=foto_mime,
             )
             db.session.add(mascota)
             actualizar_vacunas(mascota, request.form.getlist("vacunas"))
@@ -122,9 +131,10 @@ def editar(id):
         mascota.descripcion = request.form["descripcion"].strip()
         mascota.esta_esterilizado = "esta_esterilizado" in request.form
         mascota.estado = request.form["estado"]
-        foto = guardar_foto(request.files.get("foto"))
-        if foto:
-            mascota.foto_url = foto
+        foto_data, foto_mime = leer_foto(request.files.get("foto"))
+        if foto_data:
+            mascota.foto_data = foto_data
+            mascota.foto_mime = foto_mime
         actualizar_vacunas(mascota, request.form.getlist("vacunas"))
         db.session.commit()
         flash("Mascota actualizada.", "success")

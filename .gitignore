@@ -5,3 +5,4 @@ __pycache__/
 backups/
 app/static/uploads/*
 !app/static/uploads/.gitkeep
+venv/

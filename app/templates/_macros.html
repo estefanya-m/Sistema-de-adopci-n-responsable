@@ -1,5 +1,7 @@
 {% macro foto(m, sin_foto_clase='mascota-sin-foto', clase='mascota-foto') %}
-  {% if m.foto_url %}
+  {% if m.foto_mime %}
+    <img src="{{ url_for('mascotas.foto', id=m.id) }}" class="{{ clase }}" alt="{{ m.nombre }}">
+  {% elif m.foto_url %}
     <img src="{{ url_for('static', filename='uploads/' ~ m.foto_url) }}" class="{{ clase }}" alt="{{ m.nombre }}">
   {% else %}
     <div class="{{ sin_foto_clase }}"><i class="fa-solid {{ 'fa-cat' if m.especie.nombre == 'Gato' else 'fa-dog' }}"></i></div>

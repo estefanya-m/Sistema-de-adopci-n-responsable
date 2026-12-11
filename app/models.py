@@ -59,7 +59,9 @@ class Mascota(db.Model):
     sexo = db.Column(db.String(10), nullable=False)
     edad = db.Column(db.String(30))
     descripcion = db.Column(db.Text)
-    foto_url = db.Column(db.String(200))
+    foto_url = db.Column(db.String(200))  # fotos antiguas (archivo)
+    foto_data = db.deferred(db.Column(db.LargeBinary))  # foto guardada en la base de datos
+    foto_mime = db.Column(db.String(30))
     esta_esterilizado = db.Column(db.Boolean, nullable=False, default=False)
     # Disponible, En espera, En seguimiento, Adoptado
     estado = db.Column(db.String(20), nullable=False, default="Disponible")
